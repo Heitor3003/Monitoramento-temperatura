@@ -1,6 +1,7 @@
 
 const temperaturas = [];
 const umidades = [];
+const luminosidades = [];
 const horarios = [];
 
 const grafico = new Chart(
@@ -10,25 +11,61 @@ const grafico = new Chart(
 
         data: {
             labels: horarios,
+
             datasets: [
                 {
                     label: "Temperatura (°C)",
                     data: temperaturas,
                     borderColor: "red",
-                    tension: 0.3
+                    backgroundColor: "rgba(255,0,0,0.1)",
+                    tension: 0.3,
+                    yAxisID: "y"
                 },
                 {
                     label: "Umidade (%)",
                     data: umidades,
                     borderColor: "blue",
-                    tension: 0.3
+                    backgroundColor: "rgba(0,0,255,0.1)",
+                    tension: 0.3,
+                    yAxisID: "y"
+                },
+                {
+                    label: "Luminosidade (lx)",
+                    data: luminosidades,
+                    borderColor: "orange",
+                    backgroundColor: "rgba(255,165,0,0.1)",
+                    tension: 0.3,
+                    yAxisID: "yLum"
                 }
             ]
         },
 
         options: {
             responsive: true,
-            animation: false
+            animation: false,
+
+            scales: {
+                y: {
+                    type: "linear",
+                    position: "left",
+                    title: {
+                        display: true,
+                        text: "Temperatura / Umidade"
+                    }
+                },
+
+                yLum: {
+                    type: "linear",
+                    position: "right",
+                    title: {
+                        display: true,
+                        text: "Luminosidade (lux)"
+                    },
+                    grid: {
+                        drawOnChartArea: false
+                    }
+                }
+            }
         }
     }
 );
@@ -47,22 +84,31 @@ async function atualizarTemperatura() {
 
         const temp = dados.temperatura;
         const umid = dados.umidade;
+        const lumi = dados.luminosidade;
 
-        if (temp === null || umid === null) return;
+        if (temp === null || umid === null || lumi === null) {
+            return;
+        }
 
         document.getElementById("temperatura").textContent =
             temp + " °C";
 
         document.getElementById("umidade").textContent =
-            umid + " %";
+            "Umidade: " + umid + " %";
+
+        document.getElementById("luminosidade").textContent =
+            "Luminosidade: " + lumi + " lx";
 
         temperaturas.push(temp);
         umidades.push(umid);
+        luminosidades.push(lumi);
+
         horarios.push(new Date().toLocaleTimeString());
 
         if (temperaturas.length > 20) {
             temperaturas.shift();
             umidades.shift();
+            luminosidades.shift();
             horarios.shift();
         }
 

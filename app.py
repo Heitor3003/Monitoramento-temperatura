@@ -10,11 +10,12 @@ def home():
 
 @app.route("/dados")
 def dados():
-    temp, umid = ler_dados()
+    temp, umid, lumi = ler_dados()
 
     return jsonify({
         "temperatura": temp,
-        "umidade": umid
+        "umidade": umid,
+        "luminosidade": lumi
     })
 
 if __name__ == "__main__":
