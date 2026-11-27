@@ -1,6 +1,6 @@
-from flask import Flask, jsonify, render_template
-from serial import ler_dados
 
+from flask import Flask, jsonify, render_template
+from ponte import ler_dados, conectar
 
 app = Flask(__name__)
 
@@ -10,13 +10,21 @@ def home():
 
 @app.route("/dados")
 def dados():
-    
     temp, umid = ler_dados()
 
     return jsonify({
-        "temperatura":temp,
+        "temperatura": temp,
         "umidade": umid
     })
 
 if __name__ == "__main__":
-    app.run(debug=True, use_reloader=False)
+
+    conectar()
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=False,
+        use_reloader=False,
+        threaded=True
+    )

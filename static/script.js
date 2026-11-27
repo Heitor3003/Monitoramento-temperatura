@@ -1,44 +1,78 @@
-const temperaturas = []
-const horarios = []
+
+const temperaturas = [];
+const umidades = [];
+const horarios = [];
 
 const grafico = new Chart(
-  document.getElementById("grafico"),
-  {
-    type: 'line',
+    document.getElementById("grafico"),
+    {
+        type: "line",
 
-    data:{
-     labels: horarios,
+        data: {
+            labels: horarios,
+            datasets: [
+                {
+                    label: "Temperatura (°C)",
+                    data: temperaturas,
+                    borderColor: "red",
+                    tension: 0.3
+                },
+                {
+                    label: "Umidade (%)",
+                    data: umidades,
+                    borderColor: "blue",
+                    tension: 0.3
+                }
+            ]
+        },
 
-      datasets: [{
-        label: 'Temperatura ºC',
-        data: temperaturas
-      }]
-    },
-    options:{
-    responsive: true
-    }
-  }
-)
+        options: {
+            responsive: true,
+            animation: false
+        }
+    }
+);
 
-function atualizarTemperatura() {
-  
+async function atualizarTemperatura() {
+    try {
+        const resposta = await fetch("/dados");
 
-  fetch("/dados").
-  then(resposta => resposta.json()).
-  then(dados => {
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar dados");
+        }
 
-    let valor = dados.temperatura
+        const dados = await resposta.json();
 
-    document.getElementById("temperatura").innerHTML =
-    valor + " ºC "
+        console.log("Dados recebidos:", dados);
 
-    temperaturas.push(valor)
-    horarios.push(new Date().toLocaleTimeString())
+        const temp = dados.temperatura;
+        const umid = dados.umidade;
 
-    grafico.update()
-  })
+        if (temp === null || umid === null) return;
+
+        document.getElementById("temperatura").textContent =
+            temp + " °C";
+
+        document.getElementById("umidade").textContent =
+            umid + " %";
+
+        temperaturas.push(temp);
+        umidades.push(umid);
+        horarios.push(new Date().toLocaleTimeString());
+
+        if (temperaturas.length > 20) {
+            temperaturas.shift();
+            umidades.shift();
+            horarios.shift();
+        }
+
+        grafico.update();
+
+    } catch (erro) {
+        console.error("Erro ao atualizar gráfico:", erro);
+    }
 }
 
-setInterval(atualizarTemperatura, 2000)
+atualizarTemperatura();
 
-atualizarTemperatura()
+setInterval(atualizarTemperatura, 2000);
